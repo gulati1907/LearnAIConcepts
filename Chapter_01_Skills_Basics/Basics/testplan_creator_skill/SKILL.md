@@ -473,3 +473,11 @@ Testing will only continue to the next steps once these approvals are done
 	
 
 ```
+
+## Output
+
+1. Output should be in pdf or html format.
+
+## Security and Safety:
+
+1. Make sure that the output does not have the personal information and any risk related things. 

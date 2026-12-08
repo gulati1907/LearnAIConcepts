@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Plan — KAN-5: Add Passkey and SSO Login Options to VWO Login Page</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  :root { --ink:#1d2430; --muted:#5b6472; --line:#d9dee6; --soft:#f4f6f9; --accent:#2f4fa3;
+          --p0:#b42318; --p1:#b54708; --p2:#475467; --ok:#067647; --warn:#b54708; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); font-size:10.5pt; line-height:1.45; margin:0; }
+  h1 { font-size:19pt; margin:0 0 4px; line-height:1.2; }
+  h2 { font-size:13.5pt; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:3px; margin:22px 0 10px; break-after:avoid; }
+  h3 { font-size:11pt; margin:14px 0 6px; break-after:avoid; }
+  p { margin:4px 0 8px; }
+  ul { margin:4px 0 8px; padding-left:20px; }
+  li { margin:2px 0; }
+  .sub { color:var(--muted); font-size:10pt; }
+  .status { margin:12px 0 4px; padding:9px 12px; border:1.5px solid var(--warn); background:#fffaeb; border-radius:6px; font-weight:600; color:#7a2e0e; }
+  .meta { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px 14px; margin:12px 0 4px; padding:10px 12px; background:var(--soft); border-radius:6px; font-size:9.5pt; }
+  .meta b { display:block; color:var(--muted); font-weight:600; font-size:8.5pt; text-transform:uppercase; letter-spacing:.03em; }
+  table { width:100%; border-collapse:collapse; margin:6px 0 10px; font-size:9.3pt; }
+  thead { display:table-header-group; }
+  tr { break-inside:avoid; }
+  th { background:var(--soft); text-align:left; font-weight:600; padding:6px 7px; border:1px solid var(--line); }
+  td { padding:5px 7px; border:1px solid var(--line); vertical-align:top; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:8.5pt; font-weight:700; color:#fff; white-space:nowrap; }
+  .P0 { background:var(--p0); } .P1 { background:var(--p1); } .P2 { background:var(--p2); }
+  .ok { color:var(--ok); font-weight:700; } .warn { color:var(--warn); font-weight:700; } .bad { color:var(--bad); font-weight:700; }
+  .num { width:28px; text-align:center; color:var(--muted); }
+  .callout { border-left:4px solid var(--accent); background:var(--soft); padding:8px 12px; margin:8px 0 12px; border-radius:0 6px 6px 0; }
+  .gate { margin-top:26px; border:2px solid var(--p0); border-radius:8px; padding:12px 16px; break-inside:avoid-page; }
+  .gate h2 { color:var(--p0); border-color:var(--p0); margin-top:4px; text-align:center; }
+  .gate ol > li { margin-bottom:8px; }
+  .sign { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-top:16px; font-size:9.5pt; color:var(--muted); }
+  .sign div { border-top:1px solid var(--ink); padding-top:4px; }
+  .tbd { color:var(--muted); font-style:italic; }
+  code { font-family:Consolas, monospace; font-size:9pt; background:var(--soft); padding:0 3px; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<h1>Test Plan — KAN-5: Add Passkey and SSO Login Options to VWO Login Page</h1>
+<div class="sub">Product: VWO (vwo.com) — A/B testing &amp; experimentation platform · Epic: Authentication Enhancements · STLC phase: Test Planning</div>
+
+<div class="status">Status: DRAFT — pending human review. Not approved until a QA owner signs off.</div>
+
+<div class="meta">
+  <div><b>JIRA key</b>KAN-5</div>
+  <div><b>Issue type</b>Story</div>
+  <div><b>Status (JIRA)</b>To Do</div>
+  <div><b>Priority</b>Medium (field) / High (description) — see G-1</div>
+  <div><b>Reporter</b>Saurabh Gulati</div>
+  <div><b>Assignee</b>Unassigned</div>
+  <div><b>Sprint / Fix version</b>Not set</div>
+  <div><b>Components / Links / Attachments</b>None</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. Scope &amp; Objectives</h2>
+
+<h3>Story under test</h3>
+<p>“As a user, I want to log in using either Passkey or Single Sign-On (SSO), so that I can access my account more securely and conveniently without relying solely on email/password authentication.” Two new buttons — <b>“Sign in using SSO”</b> and <b>“Sign in with Passkey”</b> — are added to the VWO login page alongside existing methods.</p>
+
+<h3>In scope</h3>
+<ul>
+  <li><b>AC-1 UI Visibility</b> — both buttons visible on the login page, positioned below “Sign in with Google”.</li>
+  <li><b>AC-2 SSO Login Flow</b> — successful authentication and redirect to dashboard; error messaging for invalid credentials.</li>
+  <li><b>AC-3 Passkey Login Flow</b> — login with a registered, verified passkey and redirect to dashboard; fallback/guidance message when no passkey is available.</li>
+  <li><b>AC-4 Error Handling</b> — failed SSO, failed passkey authentication, unsupported browser/device for passkeys.</li>
+  <li><b>AC-5 Compatibility</b> — passkey on supported browsers/devices only; SSO across all configured identity providers.</li>
+  <li><b>AC-6 Security</b> — OAuth/SAML/WebAuthn protocol conformance; no sensitive data exposed in UI or network logs.</li>
+  <li>Responsiveness and accessibility of the new buttons (listed in the ticket’s own test scenarios).</li>
+  <li>Regression of existing login methods (email/password, Sign in with Google) on the changed page.</li>
+</ul>
+
+<h3>Out of scope (as stated in the ticket)</h3>
+<ul>
+  <li>Passkey registration flow (separate story).</li>
+  <li>SSO provider configuration.</li>
+</ul>
+
+<h3>Objective — what “tested” means for KAN-5</h3>
+<p>Every acceptance criterion AC-1 to AC-6 has at least one executed, passing scenario on staging; every open gap in Section 2 is either answered by the author (and the plan updated) or explicitly accepted as a risk by the QA owner; no Critical/High defects remain open (per the ticket’s Definition of Done).</p>
+
+<!-- ============================================================ -->
+<h2>2. Gaps &amp; Questions for the author</h2>
+
+<div class="callout">The ticket was run through <code>references/requiremt_checklist.md</code>. Every ⚠️ / ❌ row became a question below. <b>None of these have been filled in by assumption</b> — they need answers from the author / PO.</div>
+
+<h3>2.1 Requirement checklist result</h3>
+<table>
+  <thead><tr><th style="width:34%">Checklist item</th><th style="width:14%">Result</th><th>Note</th></tr></thead>
+  <tbody>
+    <tr><td colspan="3"><b>Functional</b></td></tr>
+    <tr><td>Clear user story / goal</td><td class="ok">✅ Present</td><td>“As a user … so that …” provided.</td></tr>
+    <tr><td>Acceptance criteria testable</td><td class="warn">⚠️ Ambiguous</td><td>“appropriate error messages”, “fallback or guidance message”, “proper error messages” have no observable expected text.</td></tr>
+    <tr><td>Happy path fully described</td><td class="warn">⚠️ Ambiguous</td><td>SSO path skips how the user’s IdP is identified (email domain? org ID?). Which dashboard for multi-account users?</td></tr>
+    <tr><td>Negative / error paths</td><td class="warn">⚠️ Ambiguous</td><td>Categories listed; behaviour, copy and recovery path not defined. IdP cancel / timeout not covered.</td></tr>
+    <tr><td>Boundary &amp; empty states</td><td class="bad">❌ Missing</td><td>Only “no passkey available” given. Nothing on multiple passkeys, revoked passkey, SSO user with no VWO account, deactivated user.</td></tr>
+    <tr><td>State transitions / workflow</td><td class="bad">❌ Missing</td><td>No flow diagram; interaction with existing 2FA, session duration, and return-to-URL not stated.</td></tr>
+    <tr><td colspan="3"><b>Data &amp; environment</b></td></tr>
+    <tr><td>Required test data</td><td class="bad">❌ Missing</td><td>No test users, IdP tenants, or pre-registered passkeys specified (registration is out of scope).</td></tr>
+    <tr><td>Environment / config / flags</td><td class="warn">⚠️ Ambiguous</td><td>DoD says “staging” but no URL. Automated runs in comments show an <b>empty App URL</b> and 4/4 tests BLOCKED.</td></tr>
+    <tr><td>External dependencies</td><td class="warn">⚠️ Ambiguous</td><td>“All configured identity providers” — list not given.</td></tr>
+    <tr><td>Preconditions / setup</td><td class="bad">❌ Missing</td><td>—</td></tr>
+    <tr><td colspan="3"><b>Non-functional</b></td></tr>
+    <tr><td>Performance / load</td><td class="bad">❌ Missing</td><td>No login-time target.</td></tr>
+    <tr><td>Security / authorization (roles)</td><td class="warn">⚠️ Ambiguous</td><td>Protocols named; no roles, SSO enforcement, rate-limit or lockout rules; “sensitive data” not defined.</td></tr>
+    <tr><td>Accessibility</td><td class="warn">⚠️ Ambiguous</td><td>Mentioned in test scenarios only; no standard (e.g. WCAG level).</td></tr>
+    <tr><td>Internationalization</td><td class="bad">❌ Missing</td><td>Button labels / messages localisation not mentioned.</td></tr>
+    <tr><td>Audit / logging</td><td class="bad">❌ Missing</td><td>Whether login method is recorded in audit logs is not stated.</td></tr>
+    <tr><td colspan="3"><b>Cross-cutting</b></td></tr>
+    <tr><td>Impact on existing features</td><td class="warn">⚠️ Ambiguous</td><td>“Alongside existing authentication methods” — methods not enumerated.</td></tr>
+    <tr><td>Backward compatibility / migration</td><td class="bad">❌ Missing</td><td>Existing users linking to SSO identity not addressed.</td></tr>
+    <tr><td>Mobile / responsive / browser matrix</td><td class="bad">❌ Missing</td><td>“Supported browsers/devices” and “supported environments” undefined.</td></tr>
+    <tr><td>Rollback / feature flag</td><td class="bad">❌ Missing</td><td>—</td></tr>
+    <tr><td colspan="3"><b>Clarity</b></td></tr>
+    <tr><td>No ambiguous wording</td><td class="bad">❌ Missing</td><td>“seamlessly”, “smooth user experience”, “appropriate”, “proper”, “fallback or guidance”.</td></tr>
+    <tr><td>Terms used consistently</td><td class="warn">⚠️ Ambiguous</td><td>Priority High (description) vs Medium (field); comments reference <b>VWO-49</b> not KAN-5.</td></tr>
+    <tr><td>Mockups / designs linked</td><td class="bad">❌ Missing</td><td>No attachments; button order between SSO and Passkey not specified.</td></tr>
+  </tbody>
+</table>
+
+<h3>2.2 Questions for the author</h3>
+<table>
+  <thead><tr><th class="num">#</th><th style="width:15%">Area</th><th style="width:33%">Finding</th><th>Question to author</th></tr></thead>
+  <tbody>
+    <tr><td class="num">G-1</td><td>Metadata</td><td class="warn">⚠️ Priority is “High” in the description but “Medium” in the JIRA field.</td><td>Which priority is correct? It drives the depth of regression and release gating.</td></tr>
+    <tr><td class="num">G-2</td><td>Traceability</td><td class="warn">⚠️ Comments contain automated runs for <b>VWO-49</b>, not KAN-5; all 4 runs BLOCKED with empty App URL.</td><td>Is KAN-5 a copy of VWO-49? Should results be tracked here? Why were the runs blocked — is the feature deployed anywhere?</td></tr>
+    <tr><td class="num">G-3</td><td>Status</td><td class="warn">⚠️ Description says options “have been added” but status is To Do.</td><td>Is the feature built? On which environment and build can QA access it?</td></tr>
+    <tr><td class="num">G-4</td><td>UI (AC-1)</td><td class="bad">❌ Order of SSO vs Passkey, styling, and the full list of “existing authentication methods” not given; no mockup.</td><td>Please attach the approved design and confirm exact order and labels of all login options.</td></tr>
+    <tr><td class="num">G-5</td><td>SSO flow (AC-2)</td><td class="bad">❌ How VWO determines which IdP to use is not described.</td><td>After clicking “Sign in using SSO”, does the user enter work email, company/org ID, or pick an IdP? What if the domain has no SSO configured?</td></tr>
+    <tr><td class="num">G-6</td><td>SSO flow (AC-5)</td><td class="bad">❌ “All configured identity providers” not listed; protocol per IdP unknown.</td><td>Which IdPs must be tested (e.g. Okta, Azure AD/Entra, Google Workspace, OneLogin) and is each SAML or OIDC?</td></tr>
+    <tr><td class="num">G-7</td><td>SSO errors (AC-2, AC-4)</td><td class="warn">⚠️ “Invalid credentials” are entered at the IdP, not on VWO.</td><td>What exactly does VWO show when the IdP returns an error, the user cancels at the IdP, the SAML response is invalid/expired, or the callback times out? Please give exact message copy.</td></tr>
+    <tr><td class="num">G-8</td><td>SSO provisioning</td><td class="bad">❌ Not covered.</td><td>What happens when an IdP-authenticated user has no VWO account (just-in-time provisioning or error)? Or is deactivated/removed in VWO?</td></tr>
+    <tr><td class="num">G-9</td><td>Passkey (AC-3)</td><td class="warn">⚠️ “A fallback or guidance message” — which one?</td><td>When no passkey is available, do we fall back to password login, show guidance to register, or both? Exact copy?</td></tr>
+    <tr><td class="num">G-10</td><td>Passkey (AC-3)</td><td class="bad">❌ Passkey variants not addressed.</td><td>Are cross-device (QR/hybrid) passkeys, synced passkeys (iCloud/Google Password Manager), hardware security keys, and browser autofill (conditional UI) in scope?</td></tr>
+    <tr><td class="num">G-11</td><td>Compatibility (AC-4, AC-5)</td><td class="bad">❌ “Supported browsers/devices” undefined.</td><td>Please provide the browser/OS/device matrix. Is the Passkey button hidden or shown-with-message on unsupported browsers?</td></tr>
+    <tr><td class="num">G-12</td><td>Existing 2FA / session</td><td class="bad">❌ Not covered.</td><td>Do SSO and Passkey logins bypass VWO’s existing 2FA? What session duration applies? Is the originally requested deep-link URL restored after login, or always the dashboard?</td></tr>
+    <tr><td class="num">G-13</td><td>Roles / enforcement</td><td class="bad">❌ Not covered.</td><td>Can an account admin enforce SSO-only login? If so, what happens when such a user tries email/password or passkey? Which dashboard for users in multiple VWO accounts?</td></tr>
+    <tr><td class="num">G-14</td><td>Security (AC-6)</td><td class="warn">⚠️ “Sensitive data” not defined; no abuse controls.</td><td>Define sensitive data (tokens, SAML assertions, user handles, emails in URLs?). Are there rate limits / lockouts for repeated passkey or SSO failures?</td></tr>
+    <tr><td class="num">G-15</td><td>Accessibility</td><td class="warn">⚠️ No standard given.</td><td>Which standard applies (e.g. WCAG 2.1 AA)? Any screen readers mandated?</td></tr>
+    <tr><td class="num">G-16</td><td>i18n</td><td class="bad">❌ Missing.</td><td>Are the new button labels and messages localised? Which languages?</td></tr>
+    <tr><td class="num">G-17</td><td>Performance</td><td class="bad">❌ Missing.</td><td>Is there a target time for the VWO-side part of SSO/passkey login?</td></tr>
+    <tr><td class="num">G-18</td><td>Audit / logging</td><td class="bad">❌ Missing.</td><td>Should the login method (SSO/Passkey) appear in account activity / audit logs?</td></tr>
+    <tr><td class="num">G-19</td><td>Rollout</td><td class="bad">❌ Missing.</td><td>Is this behind a feature flag? What is the rollback plan?</td></tr>
+    <tr><td class="num">G-20</td><td>Test data dependency</td><td class="bad">❌ Passkey registration is out of scope.</td><td>How will QA obtain users with registered passkeys — is the registration story available on staging, or will passkeys be seeded?</td></tr>
+    <tr><td class="num">G-21</td><td>Comment clarity</td><td class="warn">⚠️ Bug-triage comment says “XYZ module is a risk” and “severity minor, priority P0”.</td><td>Which module is “XYZ”, and does that comment refer to a defect on this story?</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>3. Test Scenarios (P0 / P1 / P2)</h2>
+<p class="sub">P0 = blocks release / security or core login; P1 = important behaviour or error handling; P2 = polish, non-functional, or depends on unanswered gaps. Each scenario maps to an AC or a gap. Expected results that depend on an open gap are marked “per G-n” and cannot be finalised until answered.</p>
+
+<table>
+  <thead><tr><th style="width:7%">ID</th><th style="width:6%">Pri.</th><th style="width:11%">Type</th><th>Scenario</th><th style="width:13%">Maps to</th></tr></thead>
+  <tbody>
+    <tr><td colspan="5"><b>A. UI Visibility</b></td></tr>
+    <tr><td>TS-01</td><td><span class="pill P0">P0</span></td><td>Positive</td><td>On the login page, “Sign in using SSO” and “Sign in with Passkey” are both visible, with the exact labels.</td><td>AC-1</td></tr>
+    <tr><td>TS-02</td><td><span class="pill P1">P1</span></td><td>Positive</td><td>Both buttons are rendered below “Sign in with Google”, in the order defined by the approved design.</td><td>AC-1, G-4</td></tr>
+    <tr><td>TS-03</td><td><span class="pill P1">P1</span></td><td>Regression</td><td>Existing login options (email/password, Sign in with Google, and any others) remain visible and functional.</td><td>AC-1, G-4</td></tr>
+    <tr><td>TS-04</td><td><span class="pill P2">P2</span></td><td>Responsive</td><td>Buttons remain visible, ordered and tappable at mobile, tablet and desktop widths.</td><td>Ticket scenario, G-11</td></tr>
+
+    <tr><td colspan="5"><b>B. SSO Login Flow</b></td></tr>
+    <tr><td>TS-05</td><td><span class="pill P0">P0</span></td><td>Positive</td><td>User clicks “Sign in using SSO”, authenticates with valid IdP credentials and lands on the dashboard, authenticated.</td><td>AC-2</td></tr>
+    <tr><td>TS-06</td><td><span class="pill P0">P0</span></td><td>Positive</td><td>TS-05 repeated for each configured identity provider.</td><td>AC-5, G-6</td></tr>
+    <tr><td>TS-07</td><td><span class="pill P0">P0</span></td><td>Negative</td><td>Invalid IdP credentials → user is not logged in; error message shown per G-7; user can retry or choose another method.</td><td>AC-2, AC-4, G-7</td></tr>
+    <tr><td>TS-08</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>User cancels/closes at the IdP page → returns to VWO login without a session and with a clear message.</td><td>AC-4, G-7</td></tr>
+    <tr><td>TS-09</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>Email/domain with no SSO configured → behaviour per G-5; no redirect to a wrong IdP.</td><td>G-5</td></tr>
+    <tr><td>TS-10</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>IdP-authenticated user with no VWO account, or deactivated in VWO → behaviour per G-8; no access granted.</td><td>G-8</td></tr>
+    <tr><td>TS-11</td><td><span class="pill P0">P0</span></td><td>Security</td><td>Tampered, replayed, or expired SAML response / OIDC code is rejected; no session created.</td><td>AC-6</td></tr>
+    <tr><td>TS-12</td><td><span class="pill P0">P0</span></td><td>Security</td><td>OIDC <code>state</code>/<code>nonce</code> (or SAML RelayState/InResponseTo) are validated; a forged callback (CSRF) is rejected.</td><td>AC-6</td></tr>
+
+    <tr><td colspan="5"><b>C. Passkey Login Flow</b></td></tr>
+    <tr><td>TS-13</td><td><span class="pill P0">P0</span></td><td>Positive</td><td>User with a registered passkey clicks “Sign in with Passkey”, verifies (biometric/PIN) and is redirected to the dashboard.</td><td>AC-3</td></tr>
+    <tr><td>TS-14</td><td><span class="pill P0">P0</span></td><td>Negative</td><td>No passkey available on the device → fallback or guidance message shown per G-9; no session created.</td><td>AC-3, G-9</td></tr>
+    <tr><td>TS-15</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>User cancels the OS/browser passkey prompt → returns to login page with a message; can retry.</td><td>AC-4</td></tr>
+    <tr><td>TS-16</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>Biometric/PIN verification fails → “Passkey authentication failure” message shown; no session created.</td><td>AC-4</td></tr>
+    <tr><td>TS-17</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>Passkey that was removed/revoked on the VWO side is presented → login rejected with a message.</td><td>AC-4, G-20</td></tr>
+    <tr><td>TS-18</td><td><span class="pill P1">P1</span></td><td>Boundary</td><td>User with multiple registered passkeys → account chooser works and the selected passkey logs into the correct account.</td><td>AC-3</td></tr>
+    <tr><td>TS-19</td><td><span class="pill P2">P2</span></td><td>Positive</td><td>Cross-device (QR/hybrid), synced, and hardware-key passkeys — only if confirmed in scope.</td><td>G-10</td></tr>
+    <tr><td>TS-20</td><td><span class="pill P0">P0</span></td><td>Security</td><td>WebAuthn: request uses the correct RP ID (VWO domain); assertion from another origin or with a replayed challenge is rejected.</td><td>AC-6</td></tr>
+
+    <tr><td colspan="5"><b>D. Compatibility</b></td></tr>
+    <tr><td>TS-21</td><td><span class="pill P1">P1</span></td><td>Compatibility</td><td>Passkey login succeeds on each browser/OS in the supported matrix.</td><td>AC-5, G-11</td></tr>
+    <tr><td>TS-22</td><td><span class="pill P1">P1</span></td><td>Negative</td><td>Unsupported browser/device → Passkey button hidden or an “unsupported” message shown per G-11; no JS error.</td><td>AC-4, AC-5, G-11</td></tr>
+    <tr><td>TS-23</td><td><span class="pill P1">P1</span></td><td>Compatibility</td><td>SSO flow works on each browser in the matrix, including with third-party cookies blocked.</td><td>AC-5, G-11</td></tr>
+
+    <tr><td colspan="5"><b>E. Security &amp; data exposure</b></td></tr>
+    <tr><td>TS-24</td><td><span class="pill P0">P0</span></td><td>Security</td><td>No tokens, SAML assertions, credential IDs or secrets appear in the UI, URLs, browser console, or captured network logs (per G-14 definition).</td><td>AC-6, G-14</td></tr>
+    <tr><td>TS-25</td><td><span class="pill P0">P0</span></td><td>Security</td><td>Session cookie after SSO/passkey login has Secure, HttpOnly and SameSite set; session is invalidated on logout.</td><td>AC-6</td></tr>
+    <tr><td>TS-26</td><td><span class="pill P1">P1</span></td><td>Security</td><td>Open-redirect check: post-login redirect cannot be pointed to an external domain.</td><td>AC-6, G-12</td></tr>
+    <tr><td>TS-27</td><td><span class="pill P1">P1</span></td><td>Security</td><td>Repeated failed SSO/passkey attempts → rate limiting / lockout behaviour per G-14.</td><td>G-14</td></tr>
+    <tr><td>TS-28</td><td><span class="pill P1">P1</span></td><td>Authorization</td><td>Logged-in user sees only the data and permissions of their own role/account after SSO and after passkey login.</td><td>G-13</td></tr>
+
+    <tr><td colspan="5"><b>F. Session, 2FA &amp; cross-role</b></td></tr>
+    <tr><td>TS-29</td><td><span class="pill P1">P1</span></td><td>State</td><td>User with 2FA enabled logs in via SSO and via passkey → 2FA behaviour per G-12.</td><td>G-12</td></tr>
+    <tr><td>TS-30</td><td><span class="pill P2">P2</span></td><td>State</td><td>Deep link (e.g. a specific campaign URL) while logged out → after login, user lands on that page or dashboard per G-12.</td><td>G-12</td></tr>
+    <tr><td>TS-31</td><td><span class="pill P2">P2</span></td><td>Cross-role</td><td>Account with SSO enforced → other login methods blocked per G-13; multi-account user lands on correct dashboard.</td><td>G-13</td></tr>
+
+    <tr><td colspan="5"><b>G. Accessibility, i18n, performance, audit</b></td></tr>
+    <tr><td>TS-32</td><td><span class="pill P1">P1</span></td><td>A11y</td><td>Both buttons reachable and operable by keyboard; visible focus; accessible names match labels; error messages announced to screen readers; contrast meets the agreed standard.</td><td>Ticket scenario, G-15</td></tr>
+    <tr><td>TS-33</td><td><span class="pill P2">P2</span></td><td>i18n</td><td>Labels and messages render correctly in each supported language without truncation.</td><td>G-16</td></tr>
+    <tr><td>TS-34</td><td><span class="pill P2">P2</span></td><td>Performance</td><td>VWO-side login time for SSO and passkey meets the agreed target.</td><td>G-17</td></tr>
+    <tr><td>TS-35</td><td><span class="pill P2">P2</span></td><td>Audit</td><td>Login method is recorded in account activity/audit log, if required.</td><td>G-18</td></tr>
+  </tbody>
+</table>
+
+<p class="sub">Coverage: 35 scenarios — 11 P0, 17 P1, 7 P2 · every acceptance criterion (AC-1 … AC-6) has at least one P0 scenario.</p>
+
+<!-- ============================================================ -->
+<h2>4. Test Data &amp; Environment</h2>
+<table>
+  <tbody>
+    <tr><th style="width:24%">Data</th><td>
+      <ul>
+        <li>VWO user per configured IdP (valid SSO identity, linked to a VWO account) — <span class="tbd">IdP list pending G-6</span></li>
+        <li>IdP identity with no VWO account; VWO-deactivated user (G-8)</li>
+        <li>Email on a domain without SSO configured (G-5)</li>
+        <li>VWO user with one registered passkey; user with multiple passkeys; user with a revoked passkey; user with no passkey (G-20)</li>
+        <li>User with 2FA enabled (G-12); user belonging to multiple VWO accounts; account with SSO enforced (G-13)</li>
+      </ul>
+    </td></tr>
+    <tr><th>Environment / flags</th><td>Staging (per DoD) — <span class="tbd">URL not provided; previous automated runs were BLOCKED with an empty App URL (G-2, G-3)</span>. Feature flag name / state: <span class="tbd">unknown (G-19)</span>. Test IdP tenants (sandbox) per provider. Platform authenticators (Windows Hello, Touch ID, Android) and optionally a hardware security key; Chrome DevTools WebAuthn virtual authenticator for repeatable automation.</td></tr>
+    <tr><th>Browser / device matrix</th><td><span class="tbd">Not defined — pending G-11.</span></td></tr>
+    <tr><th>Roles / permissions</th><td><span class="tbd">Roles not specified in the ticket.</span> Plan to cover at least one admin and one non-admin user per flow once roles and SSO-enforcement rules are confirmed (G-13).</td></tr>
+    <tr><th>Tools</th><td>Browser DevTools / proxy (network-log inspection for TS-24), SAML/OIDC tracer, accessibility checker + screen reader, Playwright for regression automation (after plan approval).</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>5. Risks &amp; Assumptions</h2>
+<h3>Assumptions made</h3>
+<ul>
+  <li>“Dashboard” means VWO’s standard post-login landing page.</li>
+  <li>“Existing authentication methods” include at least email/password and Sign in with Google (Google is named in AC-1; email/password is implied by “without relying solely on email/password”).</li>
+  <li>Passkeys for testing can be provisioned somehow even though registration is out of scope (G-20).</li>
+  <li>Security scenarios TS-11, TS-12, TS-20, TS-25, TS-26 are standard checks implied by AC-6 (“secure protocols OAuth/SAML/WebAuthn”), not new requirements.</li>
+</ul>
+<h3>Risks</h3>
+<table>
+  <thead><tr><th style="width:42%">Risk</th><th style="width:10%">Impact</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td>No accessible environment — 4/4 previous automated runs BLOCKED with an empty App URL.</td><td><span class="pill P0">High</span></td><td>Confirm staging URL and build before test execution starts (entry criterion).</td></tr>
+    <tr><td>Authentication flaw exposes customer experiment data and account access.</td><td><span class="pill P0">High</span></td><td>P0 security scenarios; consider a dedicated security review / pen-test.</td></tr>
+    <tr><td>Error, fallback and compatibility behaviour is undefined → expected results can’t be finalised.</td><td><span class="pill P1">Med</span></td><td>Answer G-7, G-9, G-11 before test-case design.</td></tr>
+    <tr><td>Dependency on IdP sandboxes and on the passkey-registration story.</td><td><span class="pill P1">Med</span></td><td>Book IdP test tenants early; seed passkeys or use virtual authenticators.</td></tr>
+    <tr><td>Regression of existing login methods on a high-traffic page.</td><td><span class="pill P1">Med</span></td><td>TS-03 plus existing login regression suite.</td></tr>
+    <tr><td>Traceability confusion between KAN-5 and VWO-49.</td><td><span class="pill P2">Low</span></td><td>Confirm the ticket of record (G-2).</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>6. Entry / Exit criteria</h2>
+<h3>Entry</h3>
+<ul>
+  <li>Blocking questions in Section 2 answered (at minimum G-2, G-3, G-5, G-6, G-7, G-9, G-11, G-20) and this plan approved by the QA owner.</li>
+  <li>Feature deployed to staging with an accessible URL and known build number.</li>
+  <li>IdP test tenants configured; test users and passkeys from Section 4 available.</li>
+  <li>Approved UI design attached to the ticket.</li>
+</ul>
+<h3>Exit (aligned to the ticket’s Definition of Done)</h3>
+<ul>
+  <li>All P0 and P1 scenarios executed; all P0 passed.</li>
+  <li>Every acceptance criterion AC-1 … AC-6 traced to at least one passed scenario.</li>
+  <li>No Critical or High defects open; Medium/Low defects triaged with an owner.</li>
+  <li>Regression of existing login methods passed.</li>
+  <li>QA sign-off recorded and documentation updated.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>7. Resource Allocation</h2>
+<p class="tbd">Not specified in the ticket (assignee: unassigned). To be filled by the QA lead — QA owner, security reviewer, accessibility reviewer, automation engineer.</p>
+
+<h2>8. Timelines, Sprint Details</h2>
+<p class="tbd">Not specified in the ticket (no sprint or fix version). To be filled by the QA lead once the story is scheduled.</p>
+
+<!-- ============================================================ -->
+<div class="gate">
+  <h2>HUMAN REVIEW GATE</h2>
+  <ol>
+    <li><b>I assumed:</b> “dashboard” is VWO’s standard landing page; existing login methods include email/password and Google; test passkeys can be provisioned despite registration being out of scope; standard OAuth/SAML/WebAuthn security checks are implied by AC-6.</li>
+    <li><b>I could not confirm:</b> the correct priority (High vs Medium); whether the feature is built or deployed; the staging URL; the IdP list; the supported browser/device matrix; exact error and fallback copy; 2FA, session and role behaviour; and the link between KAN-5 and VWO-49.</li>
+    <li><b>Open questions blocking sign-off:</b> G-2, G-3, G-5, G-6, G-7, G-9, G-11, G-20 (blocking); G-1, G-4, G-8, G-10, G-12 – G-19, G-21 (needed for full coverage).</li>
+    <li><b>Approve, or edit, before I write test cases / automation.</b> No test cases or automation will be produced until a human approves this plan.</li>
+  </ol>
+  <div class="sign"><div>QA owner</div><div>Decision (Approve / Edit)</div><div>Date</div></div>
+</div>
+
+</body>
+</html>
